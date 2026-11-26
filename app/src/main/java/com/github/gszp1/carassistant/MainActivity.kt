@@ -93,9 +93,9 @@ class MainActivity : ComponentActivity() {
                         onSkip = { permissionsSkipped = true },
                     )
                 } else {
+                    val weather = rememberWeatherState()
                     var showWeather by rememberSaveable { mutableStateOf(false) }
                     if (showWeather) {
-                        val weather = rememberWeatherState()
                         WeatherScreen(
                             uiState = weather.uiState,
                             onBack = { showWeather = false },
