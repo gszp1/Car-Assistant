@@ -38,7 +38,7 @@ import com.github.gszp1.carassistant.ui.scaffold.drive.DriveScaffold
 import com.github.gszp1.carassistant.ui.theme.CarAssistantTheme
 import com.github.gszp1.carassistant.ui.theme.DriveMode
 import com.github.gszp1.carassistant.ui.theme.Styles
-import com.github.gszp1.carassistant.ui.theme.systemDriveMode
+import com.github.gszp1.carassistant.ui.theme.rememberStyleSelection
 import com.github.gszp1.carassistant.weather.WeatherScreen
 import com.github.gszp1.carassistant.weather.rememberWeatherState
 
@@ -67,9 +67,9 @@ class MainActivity : ComponentActivity() {
         configureFullScreenWindow()
 
         setContent {
-            var style by rememberSaveable { mutableStateOf(Styles.AQUAMARINE) }
-            val systemMode = systemDriveMode()
-            var mode by rememberSaveable(systemMode) { mutableStateOf(systemMode) }
+            val styleSelection = rememberStyleSelection()
+            val style = styleSelection.style
+            val mode = styleSelection.mode
 
             SideEffect {
                 overlayStyle = style
@@ -103,8 +103,8 @@ class MainActivity : ComponentActivity() {
                         )
                     } else {
                         DriveScaffold(
-                            onSelectStyle = { style = it },
-                            onSelectMode = { mode = it },
+                            onSelectStyle = styleSelection::selectStyle,
+                            onSelectMode = styleSelection::selectMode,
                             grid = rememberGridApps(),
                             onLaunchApp = { app -> launchWithOverlay { openGridApp(app) } },
                             media = rememberMediaControls(),
