@@ -43,4 +43,6 @@ Import obu zestawów: `python3 tools/import_meteocons.py`
 ### 14.11.2026-20.11.2026
 - Widok warunków pogodowych
 - Siatka szybkiego dostępu do aplikacji
-- Integracja z lokalną bazą danych (Room) 
+- Integracja z lokalną bazą danych (Room)
+### 21.11.2026-27.11.2026
+- Poprawki dla funkcjonalności widoku poziomego
