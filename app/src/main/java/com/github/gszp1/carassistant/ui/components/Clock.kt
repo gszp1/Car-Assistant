@@ -28,6 +28,31 @@ fun Clock(
     }
 }
 
+private val DateTimeSpacing = 2.dp
+private const val DateFormat = "EEE, d MMM yyyy"
+
+@Composable
+fun ClockWithDate(
+    modifier: Modifier = Modifier,
+    color: Color = LocalDrivePalette.current.iconAccent,
+    timeSizeSp: Float = 26f,
+    dateSizeSp: Float = 13f,
+) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(DateTimeSpacing),
+    ) {
+        TimeText(color = color, textSizeSp = timeSizeSp)
+        TimeText(
+            color = color,
+            format12Hour = DateFormat,
+            format24Hour = DateFormat,
+            textSizeSp = dateSizeSp,
+        )
+    }
+}
+
 @Composable
 fun TimeText(
     modifier: Modifier = Modifier,

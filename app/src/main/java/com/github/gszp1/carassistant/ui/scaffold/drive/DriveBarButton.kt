@@ -12,6 +12,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -29,10 +30,12 @@ internal fun DriveBarButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
+    shape: Shape = ButtonDefaults.textShape,
 ) {
     TextButton(
         onClick = onClick,
         modifier = modifier,
+        shape = shape,
         contentPadding = BarContentPadding,
         colors = ButtonDefaults.textButtonColors(
             contentColor = LocalDrivePalette.current.iconAccent,

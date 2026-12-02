@@ -2,8 +2,10 @@ package com.github.gszp1.carassistant.ui.scaffold.assistant
 
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -15,6 +17,10 @@ import com.github.gszp1.carassistant.ui.theme.DrivePalette
 import com.github.gszp1.carassistant.ui.theme.LocalDrivePalette
 import com.github.gszp1.carassistant.ui.theme.Styles
 
+private const val TopBarWeight = 0.075f
+private const val NavBarWeight = 0.075f
+private const val ContentWeight = 1f - TopBarWeight - NavBarWeight
+
 private const val NightMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL
 private const val DayMode = Configuration.UI_MODE_NIGHT_NO or Configuration.UI_MODE_TYPE_NORMAL
 
@@ -22,19 +28,39 @@ private const val DayMode = Configuration.UI_MODE_NIGHT_NO or Configuration.UI_M
 fun AssistantScaffold(
     modifier: Modifier = Modifier,
     palette: DrivePalette = LocalDrivePalette.current,
+    onOpenMenu: () -> Unit = {},
+    onOpenStatistics: () -> Unit = {},
+    onOpenNotifications: () -> Unit = {},
     content: @Composable () -> Unit = {},
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
         contentWindowInsets = WindowInsets(0, 0, 0, 0)
     ) { innerPadding ->
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .driveContentBackground(palette)
                 .padding(innerPadding),
         ) {
-            content()
+            AssistantTopBar(
+                modifier = Modifier.weight(TopBarWeight),
+                palette = palette,
+                onOpenMenu = onOpenMenu,
+            )
+            Box(
+                modifier = Modifier
+                    .weight(ContentWeight)
+                    .fillMaxWidth(),
+            ) {
+                content()
+            }
+            AssistantNavBar(
+                modifier = Modifier.weight(NavBarWeight),
+                palette = palette,
+                onOpenStatistics = onOpenStatistics,
+                onOpenNotifications = onOpenNotifications,
+            )
         }
     }
 }
