@@ -1,0 +1,67 @@
+package com.github.gszp1.carassistant.ui.scaffold.assistant
+
+import android.content.res.Configuration
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import com.github.gszp1.carassistant.ui.scaffold.drive.driveContentBackground
+import com.github.gszp1.carassistant.ui.theme.CarAssistantTheme
+import com.github.gszp1.carassistant.ui.theme.DrivePalette
+import com.github.gszp1.carassistant.ui.theme.LocalDrivePalette
+import com.github.gszp1.carassistant.ui.theme.Styles
+
+private const val NightMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL
+private const val DayMode = Configuration.UI_MODE_NIGHT_NO or Configuration.UI_MODE_TYPE_NORMAL
+
+@Composable
+fun AssistantScaffold(
+    modifier: Modifier = Modifier,
+    palette: DrivePalette = LocalDrivePalette.current,
+    content: @Composable () -> Unit = {},
+) {
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        contentWindowInsets = WindowInsets(0, 0, 0, 0)
+    ) { innerPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .driveContentBackground(palette)
+                .padding(innerPadding),
+        ) {
+            content()
+        }
+    }
+}
+
+@Preview(name = "Style – aquamarine – night", widthDp = 540, heightDp = 960, uiMode = NightMode)
+@Preview(name = "Style – aquamarine – day", widthDp = 540, heightDp = 960, uiMode = DayMode)
+@Composable
+private fun AssistantScaffoldAquamarinePreview() = AssistantScaffoldPreview(Styles.AQUAMARINE)
+
+@Preview(name = "Style – amber shift – night", widthDp = 540, heightDp = 960, uiMode = NightMode)
+@Preview(name = "Style – amber shift – day", widthDp = 540, heightDp = 960, uiMode = DayMode)
+@Composable
+private fun AssistantScaffoldAmberShiftPreview() = AssistantScaffoldPreview(Styles.AMBER_SHIFT)
+
+@Preview(name = "Style – emerald core – night", widthDp = 540, heightDp = 960, uiMode = NightMode)
+@Preview(name = "Style – emerald core – day", widthDp = 540, heightDp = 960, uiMode = DayMode)
+@Composable
+private fun AssistantScaffoldEmeraldCorePreview() = AssistantScaffoldPreview(Styles.EMERALD_CORE)
+
+@Preview(name = "Style – ruby dynamic – night", widthDp = 540, heightDp = 960, uiMode = NightMode)
+@Preview(name = "Style – ruby dynamic – day", widthDp = 540, heightDp = 960, uiMode = DayMode)
+@Composable
+private fun AssistantScaffoldRubyDynamicPreview() = AssistantScaffoldPreview(Styles.RUBY_DYNAMIC)
+
+@Composable
+private fun AssistantScaffoldPreview(style: Styles) {
+    CarAssistantTheme(style = style) {
+        AssistantScaffold()
+    }
+}
