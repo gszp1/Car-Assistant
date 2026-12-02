@@ -28,7 +28,7 @@ private const val DayMode = Configuration.UI_MODE_NIGHT_NO or Configuration.UI_M
 fun AssistantScaffold(
     modifier: Modifier = Modifier,
     palette: DrivePalette = LocalDrivePalette.current,
-    onOpenMenu: () -> Unit = {},
+    menuItems: List<AssistantMenuItem> = emptyList(),
     onOpenStatistics: () -> Unit = {},
     onOpenNotifications: () -> Unit = {},
     content: @Composable () -> Unit = {},
@@ -46,7 +46,7 @@ fun AssistantScaffold(
             AssistantTopBar(
                 modifier = Modifier.weight(TopBarWeight),
                 palette = palette,
-                onOpenMenu = onOpenMenu,
+                menuItems = menuItems,
             )
             Box(
                 modifier = Modifier

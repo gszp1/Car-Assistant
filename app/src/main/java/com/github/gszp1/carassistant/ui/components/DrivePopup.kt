@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
@@ -91,11 +92,12 @@ internal fun DrivePanel(
     modifier: Modifier = Modifier,
     palette: DrivePalette = LocalDrivePalette.current,
     alpha: Float = PanelAlpha,
+    corner: Dp = PanelCorner,
     content: @Composable () -> Unit,
 ) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(PanelCorner),
+        shape = RoundedCornerShape(corner),
         color = palette.contentCenter.copy(alpha = alpha),
         border = BorderStroke(1.dp, palette.barOutline),
         content = content,
