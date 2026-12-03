@@ -46,3 +46,7 @@ Import obu zestawów: `python3 tools/import_meteocons.py`
 - Integracja z lokalną bazą danych (Room)
 ### 21.11.2026-27.11.2026
 - Poprawki dla funkcjonalności widoku poziomego
+### 28.11.2026-04.12.2026
+- Dodanie widoku pionowego (assistant)
+- Układ interfejsu graficznego
+- Podział widoku na powiadomienia i statystyki
