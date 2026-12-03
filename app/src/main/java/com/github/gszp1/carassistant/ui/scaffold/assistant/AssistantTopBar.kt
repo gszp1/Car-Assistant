@@ -32,11 +32,12 @@ private val MenuInset = 12.dp
 
 @Composable
 fun AssistantTopBar(
+    tab: AssistantTab,
     modifier: Modifier = Modifier,
     palette: DrivePalette = LocalDrivePalette.current,
     menuItems: List<AssistantMenuItem> = emptyList(),
 ) {
-    var menuVisible by rememberSaveable { mutableStateOf(false) }
+    var menuVisible by rememberSaveable(tab) { mutableStateOf(false) }
     var barHeight by remember { mutableIntStateOf(0) }
     val menuOffset = with(LocalDensity.current) {
         IntOffset(-MenuInset.roundToPx(), barHeight + MenuGap.roundToPx())

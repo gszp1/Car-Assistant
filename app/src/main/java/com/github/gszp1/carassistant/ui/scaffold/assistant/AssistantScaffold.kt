@@ -7,8 +7,15 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.github.gszp1.carassistant.ui.scaffold.drive.driveContentBackground
@@ -28,11 +35,10 @@ private const val DayMode = Configuration.UI_MODE_NIGHT_NO or Configuration.UI_M
 fun AssistantScaffold(
     modifier: Modifier = Modifier,
     palette: DrivePalette = LocalDrivePalette.current,
-    menuItems: List<AssistantMenuItem> = emptyList(),
-    onOpenStatistics: () -> Unit = {},
-    onOpenNotifications: () -> Unit = {},
-    content: @Composable () -> Unit = {},
+    menuItems: (AssistantTab) -> List<AssistantMenuItem> = { emptyList() },
+    content: @Composable (AssistantTab) -> Unit = { tab -> AssistantTabLabel(tab) },
 ) {
+    var selectedTab by rememberSaveable { mutableStateOf(AssistantTab.STATISTICS) }
     Scaffold(
         modifier = modifier.fillMaxSize(),
         contentWindowInsets = WindowInsets(0, 0, 0, 0)
@@ -44,24 +50,42 @@ fun AssistantScaffold(
                 .padding(innerPadding),
         ) {
             AssistantTopBar(
+                tab = selectedTab,
                 modifier = Modifier.weight(TopBarWeight),
                 palette = palette,
-                menuItems = menuItems,
+                menuItems = menuItems(selectedTab),
             )
             Box(
                 modifier = Modifier
                     .weight(ContentWeight)
                     .fillMaxWidth(),
             ) {
-                content()
+                content(selectedTab)
             }
             AssistantNavBar(
                 modifier = Modifier.weight(NavBarWeight),
                 palette = palette,
-                onOpenStatistics = onOpenStatistics,
-                onOpenNotifications = onOpenNotifications,
+                selected = selectedTab,
+                onSelect = { tab -> selectedTab = tab },
             )
         }
+    }
+}
+
+@Composable
+private fun AssistantTabLabel(
+    tab: AssistantTab,
+    palette: DrivePalette = LocalDrivePalette.current,
+) {
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = tab.label,
+            color = palette.iconAccent,
+            style = MaterialTheme.typography.headlineMedium,
+        )
     }
 }
 
