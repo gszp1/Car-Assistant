@@ -20,4 +20,5 @@ val RequiredPermissions: List<AppPermission> = listOf(
     LocationPermission,
     OverlayPermission,
     MediaNotificationAccessPermission,
+    NotificationsPermission,
 )

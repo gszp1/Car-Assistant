@@ -37,7 +37,7 @@ import com.github.gszp1.carassistant.ui.components.MusicApp
 import com.github.gszp1.carassistant.ui.components.NavigationApp
 import com.github.gszp1.carassistant.ui.components.PhoneApp
 import com.github.gszp1.carassistant.ui.components.WeatherApp
-import com.github.gszp1.carassistant.ui.scaffold.assistant.AssistantScaffold
+import com.github.gszp1.carassistant.ui.scaffold.assistant.AssistantScreen
 import com.github.gszp1.carassistant.ui.scaffold.drive.DriveScaffold
 import com.github.gszp1.carassistant.ui.theme.CarAssistantTheme
 import com.github.gszp1.carassistant.ui.theme.DriveMode
@@ -101,7 +101,7 @@ class MainActivity : ComponentActivity() {
                         onSkip = { permissionsSkipped = true },
                     )
                 } else if (isPortrait()) {
-                    AssistantScaffold()
+                    AssistantScreen()
                 } else {
                     val weather = rememberWeatherState()
                     var showWeather by rememberSaveable { mutableStateOf(false) }
