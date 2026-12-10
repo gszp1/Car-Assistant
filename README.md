@@ -50,3 +50,6 @@ Import obu zestawów: `python3 tools/import_meteocons.py`
 - Dodanie widoku pionowego (assistant)
 - Układ interfejsu graficznego
 - Podział widoku na powiadomienia i statystyki
+### 05.12.2026-11.12.2026
+- Dodanie wyświetlania powiadomień
+- Dodanie możliwości dodawania i usuwania powiadomień
