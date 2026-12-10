@@ -58,6 +58,10 @@
             </intent-filter>
         </activity>
 
+        <receiver
+            android:name=".notifications.ScheduledNotificationReceiver"
+            android:exported="false" />
+
         <service
             android:name=".overlay.MapsOverlayService"
             android:exported="false" />

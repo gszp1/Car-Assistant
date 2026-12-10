@@ -73,7 +73,7 @@ fun AssistantScaffold(
 }
 
 @Composable
-private fun AssistantTabLabel(
+internal fun AssistantTabLabel(
     tab: AssistantTab,
     palette: DrivePalette = LocalDrivePalette.current,
 ) {
