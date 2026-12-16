@@ -53,3 +53,5 @@ Import obu zestawów: `python3 tools/import_meteocons.py`
 ### 05.12.2026-11.12.2026
 - Dodanie wyświetlania powiadomień
 - Dodanie możliwości dodawania i usuwania powiadomień
+### 12.12.2026-18.12.2026
+- Uruchomienie i testowanie aplikacji na telefonie
