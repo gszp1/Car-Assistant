@@ -9,22 +9,25 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 
+
 class RoundedTrapezoidShape(
-    private val slant: Dp,
+    private val startSlant: Dp,
     private val cornerRadius: Dp,
+    private val endSlant: Dp = startSlant,
 ) : Shape {
     override fun createOutline(
         size: Size,
         layoutDirection: LayoutDirection,
         density: Density,
     ): Outline {
-        val slantPx = with(density) { slant.toPx() }
+        val startSlantPx = with(density) { startSlant.toPx() }
+        val endSlantPx = with(density) { endSlant.toPx() }
         val radiusPx = with(density) { cornerRadius.toPx() }
         val corners = listOf(
             Offset(0f, 0f),
             Offset(size.width, 0f),
-            Offset(size.width - slantPx, size.height),
-            Offset(slantPx, size.height),
+            Offset(size.width - endSlantPx, size.height),
+            Offset(startSlantPx, size.height),
         )
         return Outline.Generic(Path().apply { roundedPolygon(corners, radiusPx) })
     }

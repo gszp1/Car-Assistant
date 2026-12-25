@@ -1,5 +1,6 @@
 package com.github.gszp1.carassistant.weather
 
+import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -15,8 +16,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -32,9 +36,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
@@ -87,8 +94,17 @@ private val ConditionHorizontalPadding = 24.dp
 private val ConditionVerticalPadding = 10.dp
 private val LabelIndent = 32.dp
 private val MetricColumnWidth = 220.dp
+private val PortraitContentPadding = 24.dp
+private val PortraitBlockGap = 28.dp
+private val PortraitRowGap = 20.dp
+private val PortraitColumnGap = 16.dp
+private val ClockGap = 4.dp
+private val TopBarVerticalPadding = 10.dp
+private const val PortraitMetricsPerRow = 2
 private val LabelSpacing = 16.dp
 private val LabelToValueGap = 2.dp
+
+private val MetricLabelWeight = FontWeight.Bold
 
 private val AttributionBarHeight = 16.dp
 private val AttributionDividerHeight = 0.5.dp
@@ -125,80 +141,195 @@ fun WeatherScreen(
                 .fillMaxSize()
                 .driveContentBackground(palette),
         ) {
-            Column(modifier = Modifier.fillMaxSize()) {
-                WeatherTopBar(
-                    location = uiState.placeName ?: LocatingLabel,
-                    warning = uiState.errorMessage ?: weather?.let(::warningFor),
-                    palette = palette,
-                    modifier = Modifier
-                        .align(Alignment.CenterHorizontally)
-                        .fillMaxWidth(TopBarWidthFraction),
-                )
-                Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
-                    Row(
-                        modifier = Modifier.align(Alignment.Center),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        WeatherMetricColumn(
-                            metrics = windMetrics(weather),
-                            horizontalAlignment = Alignment.End,
+            val location = uiState.placeName ?: LocatingLabel
+            val warning = uiState.errorMessage ?: weather?.let(::warningFor)
+
+            if (isPortrait()) {
+                Column(modifier = Modifier.fillMaxSize()) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        WeatherBackButton(
+                            onBack = onBack,
+                            palette = palette,
+                            modifier = Modifier.padding(BackButtonPadding),
                         )
-                        Spacer(Modifier.width(LabelIndent))
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(ConditionGap),
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(WeatherCircleSize)
-                                    .border(WeatherCircleBorderWidth, palette.barOutline, CircleShape)
-                                    .clickable(enabled = !uiState.isLoading, onClick = onRefresh),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                WeatherIcon(
-                                    symbol = weather?.symbol ?: WeatherSymbol.NOT_AVAILABLE,
-                                    modifier = Modifier.requiredSize(WeatherIconSize),
-                                )
-                            }
-                            Text(
-                                text = uiState.conditionLabel(),
-                                style = MaterialTheme.typography.titleMedium,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier
-                                    .width(ConditionWidth)
-                                    .background(palette.barMid, ConditionShape)
-                                    .border(ConditionBorderWidth, palette.barOutline, ConditionShape)
-                                    .padding(
-                                        horizontal = ConditionHorizontalPadding,
-                                        vertical = ConditionVerticalPadding,
-                                    ),
-                            )
-                        }
-                        Spacer(Modifier.width(LabelIndent))
-                        WeatherMetricColumn(
-                            metrics = airMetrics(weather),
-                            horizontalAlignment = Alignment.Start,
+                        WeatherTopBar(
+                            location = location,
+                            warning = warning,
+                            palette = palette,
+                            portrait = true,
+                            modifier = Modifier.weight(1f),
                         )
                     }
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f)
+                            .verticalScroll(rememberScrollState())
+                            .padding(PortraitContentPadding),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(PortraitBlockGap),
+                    ) {
+                        WeatherConditionBadge(
+                            uiState = uiState,
+                            weather = weather,
+                            palette = palette,
+                            onRefresh = onRefresh,
+                        )
+                        WeatherMetricGrid(metrics = windMetrics(weather) + airMetrics(weather))
+                    }
+                    WeatherAttributionBar(observedAt = weather?.observedAt, palette = palette)
                 }
-                WeatherAttributionBar(observedAt = weather?.observedAt, palette = palette)
-            }
-            IconButton(
-                onClick = onBack,
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .padding(BackButtonPadding)
-                    .size(BackButtonSize)
-                    .border(BackButtonBorderWidth, palette.barOutline, CircleShape),
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back",
-                    modifier = Modifier.size(BackIconSize),
-                    tint = palette.iconAccent,
+            } else {
+                Column(modifier = Modifier.fillMaxSize()) {
+                    WeatherTopBar(
+                        location = location,
+                        warning = warning,
+                        palette = palette,
+                        modifier = Modifier
+                            .align(Alignment.CenterHorizontally)
+                            .fillMaxWidth(TopBarWidthFraction),
+                    )
+                    Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                        Row(
+                            modifier = Modifier.align(Alignment.Center),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            WeatherMetricColumn(
+                                metrics = windMetrics(weather),
+                                horizontalAlignment = Alignment.End,
+                            )
+                            Spacer(Modifier.width(LabelIndent))
+                            WeatherConditionBadge(
+                                uiState = uiState,
+                                weather = weather,
+                                palette = palette,
+                                onRefresh = onRefresh,
+                            )
+                            Spacer(Modifier.width(LabelIndent))
+                            WeatherMetricColumn(
+                                metrics = airMetrics(weather),
+                                horizontalAlignment = Alignment.Start,
+                            )
+                        }
+                    }
+                    WeatherAttributionBar(observedAt = weather?.observedAt, palette = palette)
+                }
+                WeatherBackButton(
+                    onBack = onBack,
+                    palette = palette,
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .padding(BackButtonPadding),
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun isPortrait(): Boolean =
+    LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT
+
+@Composable
+private fun WeatherBackButton(
+    onBack: () -> Unit,
+    palette: DrivePalette,
+    modifier: Modifier = Modifier,
+) {
+    IconButton(
+        onClick = onBack,
+        modifier = modifier
+            .size(BackButtonSize)
+            .border(BackButtonBorderWidth, palette.barOutline, CircleShape),
+    ) {
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+            contentDescription = "Back",
+            modifier = Modifier.size(BackIconSize),
+            tint = palette.iconAccent,
+        )
+    }
+}
+
+@Composable
+private fun WeatherConditionBadge(
+    uiState: WeatherUiState,
+    weather: CurrentWeather?,
+    palette: DrivePalette,
+    onRefresh: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(ConditionGap),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(WeatherCircleSize)
+                .border(WeatherCircleBorderWidth, palette.barOutline, CircleShape)
+                .clickable(enabled = !uiState.isLoading, onClick = onRefresh),
+            contentAlignment = Alignment.Center,
+        ) {
+            WeatherIcon(
+                symbol = weather?.symbol ?: WeatherSymbol.NOT_AVAILABLE,
+                modifier = Modifier.requiredSize(WeatherIconSize),
+            )
+        }
+        Text(
+            text = uiState.conditionLabel(),
+            style = MaterialTheme.typography.titleMedium,
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .width(ConditionWidth)
+                .background(palette.barMid, ConditionShape)
+                .border(ConditionBorderWidth, palette.barOutline, ConditionShape)
+                .padding(
+                    horizontal = ConditionHorizontalPadding,
+                    vertical = ConditionVerticalPadding,
+                ),
+        )
+    }
+}
+
+@Composable
+private fun WeatherMetricGrid(
+    metrics: List<WeatherMetric>,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(PortraitRowGap),
+    ) {
+        metrics.chunked(PortraitMetricsPerRow).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(PortraitColumnGap)) {
+                row.forEach { metric ->
+                    WeatherMetricCell(metric = metric, modifier = Modifier.weight(1f))
+                }
+                // Keeps a lone metric in the last row the same width as the ones above it.
+                repeat(PortraitMetricsPerRow - row.size) {
+                    Spacer(Modifier.weight(1f))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun WeatherMetricCell(
+    metric: WeatherMetric,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(LabelToValueGap),
+    ) {
+        Text(
+            text = metric.label,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = MetricLabelWeight,
+        )
+        Text(text = metric.value ?: UnknownValue, style = MaterialTheme.typography.titleMedium)
     }
 }
 
@@ -303,6 +434,7 @@ private fun WeatherMetricColumn(
                 Text(
                     text = metric.label,
                     style = MaterialTheme.typography.labelMedium,
+                    fontWeight = MetricLabelWeight,
                     textAlign = textAlign,
                 )
                 Text(
@@ -316,34 +448,78 @@ private fun WeatherMetricColumn(
 }
 
 @Composable
+private fun WeatherWarningIcon() {
+    Icon(
+        imageVector = Icons.Default.Warning,
+        contentDescription = "Weather warning",
+        modifier = Modifier.size(WarningIconSize),
+        tint = MaterialTheme.colorScheme.error,
+    )
+}
+
+@Composable
 private fun WeatherTopBar(
     location: String,
     warning: String?,
     palette: DrivePalette,
     modifier: Modifier = Modifier,
+    portrait: Boolean = false,
 ) {
-    val shape = remember { RoundedTrapezoidShape(TopBarSlant, TopBarCornerRadius) }
+    val shape: Shape = remember(portrait) {
+        RoundedTrapezoidShape(
+            startSlant = TopBarSlant,
+            cornerRadius = TopBarCornerRadius,
+            endSlant = if (portrait) 0.dp else TopBarSlant,
+        )
+    }
     Box(
         modifier = modifier
-            .height(TopBarHeight)
+            .heightIn(min = TopBarHeight)
             .background(palette.barMid, shape)
             .border(TopBarBorderWidth, palette.barOutline, shape)
-            .padding(horizontal = TopBarHorizontalPadding),
+            .padding(
+                horizontal = TopBarHorizontalPadding,
+                vertical = TopBarVerticalPadding,
+            ),
     ) {
-        Row(
-            modifier = Modifier.align(Alignment.CenterStart),
-            verticalAlignment = Alignment.CenterVertically,
+        Column(
+            modifier = Modifier
+                .align(Alignment.CenterStart)
+                .then(if (portrait) Modifier.fillMaxWidth() else Modifier),
+            verticalArrangement = Arrangement.spacedBy(ClockGap),
         ) {
-            Icon(
-                imageVector = Icons.Default.LocationOn,
-                contentDescription = null,
-                modifier = Modifier.size(LocationIconSize),
-                tint = palette.iconAccent,
-            )
-            Spacer(Modifier.width(LocationIconGap))
-            Text(text = location, style = MaterialTheme.typography.titleLarge)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Default.LocationOn,
+                    contentDescription = null,
+                    modifier = Modifier.size(LocationIconSize),
+                    tint = palette.iconAccent,
+                )
+                Spacer(Modifier.width(LocationIconGap))
+                Text(text = location, style = MaterialTheme.typography.titleLarge)
+            }
+            if (portrait) {
+                TimeText(
+                    color = palette.barLabel,
+                    format12Hour = ClockFormat12Hour,
+                    format24Hour = ClockFormat24Hour,
+                    textSizeSp = ClockTextSizeSp,
+                )
+                if (warning != null) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        WeatherWarningIcon()
+                        Spacer(Modifier.width(LocationIconGap))
+                        Text(
+                            text = warning,
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = WarningMaxLines,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            }
         }
-        if (warning != null) {
+        if (!portrait && warning != null) {
             Column(
                 modifier = Modifier
                     .align(Alignment.Center)
@@ -351,12 +527,7 @@ private fun WeatherTopBar(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(WarningIconGap),
             ) {
-                Icon(
-                    imageVector = Icons.Default.Warning,
-                    contentDescription = "Weather warning",
-                    modifier = Modifier.size(WarningIconSize),
-                    tint = MaterialTheme.colorScheme.error,
-                )
+                WeatherWarningIcon()
                 Text(
                     text = warning,
                     style = MaterialTheme.typography.labelMedium,
@@ -366,13 +537,15 @@ private fun WeatherTopBar(
                 )
             }
         }
-        TimeText(
-            modifier = Modifier.align(Alignment.CenterEnd),
-            color = palette.barLabel,
-            format12Hour = ClockFormat12Hour,
-            format24Hour = ClockFormat24Hour,
-            textSizeSp = ClockTextSizeSp,
-        )
+        if (!portrait) {
+            TimeText(
+                modifier = Modifier.align(Alignment.CenterEnd),
+                color = palette.barLabel,
+                format12Hour = ClockFormat12Hour,
+                format24Hour = ClockFormat24Hour,
+                textSizeSp = ClockTextSizeSp,
+            )
+        }
     }
 }
 
@@ -408,6 +581,16 @@ private fun WeatherScreenUnavailablePreview() {
     CarAssistantTheme(style = Styles.AQUAMARINE) {
         WeatherScreen(
             uiState = WeatherUiState(errorMessage = "Grant the location permission to see local weather"),
+        )
+    }
+}
+
+@Preview(name = "weather-screen-portrait", widthDp = 411, heightDp = 914)
+@Composable
+private fun WeatherScreenPortraitPreview() {
+    CarAssistantTheme(style = Styles.AQUAMARINE) {
+        WeatherScreen(
+            uiState = WeatherUiState(placeName = "Krakow", weather = PreviewWeather),
         )
     }
 }
