@@ -294,8 +294,8 @@ private val PreviewReadings = listOf(
     OdometerReading(id = 1, readOn = LocalDate.of(2026, 11, 2), kilometers = 183_084),
 )
 
-@Preview(name = "Entries – night", widthDp = 540, heightDp = 960, uiMode = NightMode)
-@Preview(name = "Entries – day", widthDp = 540, heightDp = 960, uiMode = DayMode)
+@Preview(name = "Entries – night", widthDp = 960, heightDp = 540, uiMode = NightMode)
+@Preview(name = "Entries – day", widthDp = 960, heightDp = 540, uiMode = DayMode)
 @Composable
 private fun EntriesScreenPreview() {
     CarAssistantTheme(style = Styles.AQUAMARINE) {
@@ -307,7 +307,7 @@ private fun EntriesScreenPreview() {
     }
 }
 
-@Preview(name = "Entries – selecting", widthDp = 540, heightDp = 960, uiMode = NightMode)
+@Preview(name = "Entries – selecting", widthDp = 960, heightDp = 540, uiMode = NightMode)
 @Composable
 private fun EntriesScreenSelectingPreview() {
     CarAssistantTheme(style = Styles.AQUAMARINE) {
@@ -321,7 +321,7 @@ private fun EntriesScreenSelectingPreview() {
     }
 }
 
-@Preview(name = "Entries – empty", widthDp = 540, heightDp = 960, uiMode = NightMode)
+@Preview(name = "Entries – empty", widthDp = 960, heightDp = 540, uiMode = NightMode)
 @Composable
 private fun EntriesScreenEmptyPreview() {
     CarAssistantTheme(style = Styles.AQUAMARINE) {

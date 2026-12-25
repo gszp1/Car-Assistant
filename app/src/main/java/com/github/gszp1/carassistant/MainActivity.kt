@@ -1,7 +1,6 @@
 package com.github.gszp1.carassistant
 
 import android.content.Intent
-import android.content.res.Configuration
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -16,10 +15,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -49,10 +46,6 @@ import com.github.gszp1.carassistant.weather.WeatherScreen
 import com.github.gszp1.carassistant.weather.rememberWeatherState
 
 private const val OverlayPermissionMessage = "Overlay permission denied – side bar is off"
-
-@Composable
-private fun isPortrait(): Boolean =
-    LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT
 
 class MainActivity : ComponentActivity() {
 
@@ -102,12 +95,10 @@ class MainActivity : ComponentActivity() {
                         },
                         onSkip = { permissionsSkipped = true },
                     )
-                } else if (isPortrait()) {
-                    AssistantScreen()
                 } else {
                     val weather = rememberWeatherState()
                     var showWeather by rememberSaveable { mutableStateOf(false) }
-                    var showAssistant by remember { mutableStateOf(false) }
+                    var showAssistant by rememberSaveable { mutableStateOf(false) }
                     if (showAssistant) {
                         AssistantScreen(onBack = { showAssistant = false })
                     } else if (showWeather) {

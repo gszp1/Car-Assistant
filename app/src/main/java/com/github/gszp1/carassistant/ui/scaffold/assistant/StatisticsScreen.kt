@@ -208,8 +208,8 @@ private fun StatisticRow(
     }
 }
 
-@Preview(name = "Statistics – night", widthDp = 540, heightDp = 960, uiMode = NightMode)
-@Preview(name = "Statistics – day", widthDp = 540, heightDp = 960, uiMode = DayMode)
+@Preview(name = "Statistics – night", widthDp = 960, heightDp = 540, uiMode = NightMode)
+@Preview(name = "Statistics – day", widthDp = 960, heightDp = 540, uiMode = DayMode)
 @Composable
 private fun StatisticsScreenPreview() {
     CarAssistantTheme(style = Styles.AQUAMARINE) {
@@ -239,7 +239,7 @@ private fun StatisticsScreenPreview() {
     }
 }
 
-@Preview(name = "Statistics – empty", widthDp = 540, heightDp = 960, uiMode = NightMode)
+@Preview(name = "Statistics – empty", widthDp = 960, heightDp = 540, uiMode = NightMode)
 @Composable
 private fun StatisticsScreenEmptyPreview() {
     CarAssistantTheme(style = Styles.AQUAMARINE) {

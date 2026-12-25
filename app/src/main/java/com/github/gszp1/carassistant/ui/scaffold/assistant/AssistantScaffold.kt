@@ -91,23 +91,23 @@ internal fun AssistantTabLabel(
     }
 }
 
-@Preview(name = "Style – aquamarine – night", widthDp = 540, heightDp = 960, uiMode = NightMode)
-@Preview(name = "Style – aquamarine – day", widthDp = 540, heightDp = 960, uiMode = DayMode)
+@Preview(name = "Style – aquamarine – night", widthDp = 960, heightDp = 540, uiMode = NightMode)
+@Preview(name = "Style – aquamarine – day", widthDp = 960, heightDp = 540, uiMode = DayMode)
 @Composable
 private fun AssistantScaffoldAquamarinePreview() = AssistantScaffoldPreview(Styles.AQUAMARINE)
 
-@Preview(name = "Style – amber shift – night", widthDp = 540, heightDp = 960, uiMode = NightMode)
-@Preview(name = "Style – amber shift – day", widthDp = 540, heightDp = 960, uiMode = DayMode)
+@Preview(name = "Style – amber shift – night", widthDp = 960, heightDp = 540, uiMode = NightMode)
+@Preview(name = "Style – amber shift – day", widthDp = 960, heightDp = 540, uiMode = DayMode)
 @Composable
 private fun AssistantScaffoldAmberShiftPreview() = AssistantScaffoldPreview(Styles.AMBER_SHIFT)
 
-@Preview(name = "Style – emerald core – night", widthDp = 540, heightDp = 960, uiMode = NightMode)
-@Preview(name = "Style – emerald core – day", widthDp = 540, heightDp = 960, uiMode = DayMode)
+@Preview(name = "Style – emerald core – night", widthDp = 960, heightDp = 540, uiMode = NightMode)
+@Preview(name = "Style – emerald core – day", widthDp = 960, heightDp = 540, uiMode = DayMode)
 @Composable
 private fun AssistantScaffoldEmeraldCorePreview() = AssistantScaffoldPreview(Styles.EMERALD_CORE)
 
-@Preview(name = "Style – ruby dynamic – night", widthDp = 540, heightDp = 960, uiMode = NightMode)
-@Preview(name = "Style – ruby dynamic – day", widthDp = 540, heightDp = 960, uiMode = DayMode)
+@Preview(name = "Style – ruby dynamic – night", widthDp = 960, heightDp = 540, uiMode = NightMode)
+@Preview(name = "Style – ruby dynamic – day", widthDp = 960, heightDp = 540, uiMode = DayMode)
 @Composable
 private fun AssistantScaffoldRubyDynamicPreview() = AssistantScaffoldPreview(Styles.RUBY_DYNAMIC)
 
