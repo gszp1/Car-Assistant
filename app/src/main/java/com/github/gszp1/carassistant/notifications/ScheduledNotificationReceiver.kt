@@ -3,6 +3,7 @@ package com.github.gszp1.carassistant.notifications
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import com.github.gszp1.carassistant.data.PendingNotificationRepository
 
 private const val ExtraChannel = "channel"
 private const val ExtraTitle = "title"
@@ -16,7 +17,9 @@ private const val ExtraAutoCancel = "auto_cancel"
 class ScheduledNotificationReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
-        Notifier(context).post(intent.toAppNotification() ?: return)
+        val notification = intent.toAppNotification() ?: return
+        Notifier(context).post(notification)
+        awaitOutsideScreen(context) { store -> store.remove(listOf(notification.id)) }
     }
 
     companion object {

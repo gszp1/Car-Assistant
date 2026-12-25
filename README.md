@@ -55,3 +55,8 @@ Import obu zestawów: `python3 tools/import_meteocons.py`
 - Dodanie możliwości dodawania i usuwania powiadomień
 ### 12.12.2026-18.12.2026
 - Uruchomienie i testowanie aplikacji na telefonie
+### 19.12.2026-25.12.2026
+- Statystyki paliwowe: spalanie, koszty, średnia cena litra
+- Statystyki przebiegu oraz daty wymiany oleju i przeglądu
+- Zakładka wpisów z możliwością ich usuwania
+- Powiadomienia serwisowe: po kilometrach i po miesiącach

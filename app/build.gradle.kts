@@ -45,6 +45,16 @@ ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
 
+configurations.matching { it.name.contains("AndroidTest") }.configureEach {
+    resolutionStrategy.eachDependency {
+        if (requested.group == "org.jetbrains.kotlinx" &&
+            requested.name.startsWith("kotlinx-serialization-core")
+        ) {
+            useVersion(libs.versions.kotlinxSerialization.get())
+        }
+    }
+}
+
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)

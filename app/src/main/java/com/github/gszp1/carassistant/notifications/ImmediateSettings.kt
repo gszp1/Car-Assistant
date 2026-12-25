@@ -10,6 +10,9 @@ object ImmediateSettings : NotificationSettings {
     @Composable
     override fun Controls(modifier: Modifier) = Unit
 
-    override fun deliver(notifier: Notifier, notification: AppNotification): Boolean =
-        notifier.post(notification)
+    override fun plan(notification: AppNotification): PendingNotification = PendingNotification(
+        channel = notification.channel,
+        title = notification.title,
+        message = notification.message,
+    )
 }

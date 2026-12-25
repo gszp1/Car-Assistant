@@ -3,6 +3,7 @@ package com.github.gszp1.carassistant.ui.components
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -23,6 +24,7 @@ fun DriveTextField(
     modifier: Modifier = Modifier,
     maxLines: Int = 1,
     readOnly: Boolean = false,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     trailingIcon: @Composable (() -> Unit)? = null,
     onClick: (() -> Unit)? = null,
     palette: DrivePalette = LocalDrivePalette.current,
@@ -43,6 +45,7 @@ fun DriveTextField(
         label = { Text(text = label) },
         trailingIcon = trailingIcon,
         readOnly = readOnly,
+        keyboardOptions = keyboardOptions,
         singleLine = maxLines == 1,
         maxLines = maxLines,
         interactionSource = interactionSource,

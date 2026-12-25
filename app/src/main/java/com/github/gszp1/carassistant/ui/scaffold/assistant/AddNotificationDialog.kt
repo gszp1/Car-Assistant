@@ -40,7 +40,6 @@ import androidx.compose.ui.unit.dp
 import com.github.gszp1.carassistant.notifications.AppNotification
 import com.github.gszp1.carassistant.notifications.NotificationSettings
 import com.github.gszp1.carassistant.notifications.NotificationType
-import com.github.gszp1.carassistant.notifications.NotificationTypes
 import com.github.gszp1.carassistant.ui.components.DrivePanel
 import com.github.gszp1.carassistant.ui.components.DrivePopup
 import com.github.gszp1.carassistant.ui.components.PanelPadding
@@ -72,8 +71,8 @@ fun AddNotificationDialog(
     template: AppNotification,
     onDismiss: () -> Unit,
     onAdd: (AppNotification, NotificationSettings) -> Unit,
+    types: List<NotificationType>,
     modifier: Modifier = Modifier,
-    types: List<NotificationType> = NotificationTypes,
     palette: DrivePalette = LocalDrivePalette.current,
 ) {
     DrivePopup(
@@ -105,9 +104,7 @@ fun AddNotificationDialog(
                 alpha = DialogPanelAlpha,
             ) {
                 Column(
-                    modifier = Modifier
-                        .verticalScroll(rememberScrollState())
-                        .padding(PanelPadding),
+                    modifier = Modifier.padding(PanelPadding),
                     verticalArrangement = Arrangement.spacedBy(ContentSpacing),
                 ) {
                     Text(
@@ -118,27 +115,34 @@ fun AddNotificationDialog(
                         fontWeight = FontWeight.SemiBold,
                         style = MaterialTheme.typography.titleLarge,
                     )
-                    NotificationField(
-                        value = title,
-                        onValueChange = { title = it },
-                        label = NotificationTitleLabel,
-                        palette = palette,
-                    )
-                    NotificationField(
-                        value = message,
-                        onValueChange = { message = it },
-                        label = NotificationMessageLabel,
-                        palette = palette,
-                        maxLines = MessageLines,
-                    )
-                    NotificationTypeField(
-                        types = types,
-                        selected = type,
-                        onSelect = { type = it },
-                        palette = palette,
-                    )
-                    settings?.let { picked ->
-                        NotificationConfiguration(settings = picked, palette = palette)
+                    Column(
+                        modifier = Modifier
+                            .weight(1f, fill = false)
+                            .verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(ContentSpacing),
+                    ) {
+                        NotificationField(
+                            value = title,
+                            onValueChange = { title = it },
+                            label = NotificationTitleLabel,
+                            palette = palette,
+                        )
+                        NotificationField(
+                            value = message,
+                            onValueChange = { message = it },
+                            label = NotificationMessageLabel,
+                            palette = palette,
+                            maxLines = MessageLines,
+                        )
+                        NotificationTypeField(
+                            types = types,
+                            selected = type,
+                            onSelect = { type = it },
+                            palette = palette,
+                        )
+                        settings?.let { picked ->
+                            NotificationConfiguration(settings = picked, palette = palette)
+                        }
                     }
                     Button(
                         onClick = {

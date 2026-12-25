@@ -1,6 +1,5 @@
 package com.github.gszp1.carassistant.notifications
 
-import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
@@ -15,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.github.gszp1.carassistant.ui.components.DriveTextField
+import com.github.gszp1.carassistant.ui.components.pickDate
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -75,21 +75,12 @@ class TimeNotificationSettings : NotificationSettings {
         }
     }
 
-    override fun deliver(notifier: Notifier, notification: AppNotification): Boolean {
-        val due = dueAt ?: return false
-        return notifier.schedule(notification, due)
-    }
-}
-
-private fun Context.pickDate(current: LocalDate?, onPicked: (LocalDate) -> Unit) {
-    val start = current ?: LocalDate.now()
-    DatePickerDialog(
-        this,
-        { _, year, month, dayOfMonth -> onPicked(LocalDate.of(year, month + 1, dayOfMonth)) },
-        start.year,
-        start.monthValue - 1,
-        start.dayOfMonth,
-    ).show()
+    override fun plan(notification: AppNotification): PendingNotification? = PendingNotification(
+        channel = notification.channel,
+        title = notification.title,
+        message = notification.message,
+        dueAt = dueAt ?: return null,
+    )
 }
 
 private fun Context.pickTime(current: LocalTime?, onPicked: (LocalTime) -> Unit) {

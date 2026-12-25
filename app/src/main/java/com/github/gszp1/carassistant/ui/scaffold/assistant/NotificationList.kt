@@ -5,8 +5,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -17,20 +17,19 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.github.gszp1.carassistant.notifications.AppNotification
+import java.time.format.DateTimeFormatter
+import com.github.gszp1.carassistant.notifications.PendingNotification
+import com.github.gszp1.carassistant.statistics.formatDay
+import com.github.gszp1.carassistant.statistics.formatKilometers
 import com.github.gszp1.carassistant.ui.theme.DrivePalette
 import com.github.gszp1.carassistant.ui.theme.LocalDrivePalette
 
@@ -40,21 +39,19 @@ private val RowPadding = 16.dp
 private val RowCorner = 12.dp
 private val SelectIconSize = 26.dp
 private val SelectIconSpacing = 12.dp
+private val DetailSpacing = 2.dp
 
-private val RemoveButtonColor = Color(0xFFC62828)
-private val RemoveButtonContent = Color(0xFFFFFFFF)
+private val DueTimeFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 
-internal const val NoNotificationsMessage = "No notifications added yet"
-internal const val RemoveSelectedLabel = "Remove"
-internal const val CancelSelectionLabel = "Cancel"
+internal const val NoNotificationsMessage = "No reminders waiting"
 
 @Composable
 fun NotificationList(
-    notifications: List<AppNotification>,
+    notifications: List<PendingNotification>,
     modifier: Modifier = Modifier,
     selecting: Boolean = false,
     selectedIds: Set<Int> = emptySet(),
-    onToggleSelection: (AppNotification) -> Unit = {},
+    onToggleSelection: (PendingNotification) -> Unit = {},
     onRemoveSelected: () -> Unit = {},
     onCancelSelection: () -> Unit = {},
     palette: DrivePalette = LocalDrivePalette.current,
@@ -72,7 +69,7 @@ fun NotificationList(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(RowSpacing),
             ) {
-                items(notifications, key = AppNotification::id) { notification ->
+                items(notifications, key = PendingNotification::id) { notification ->
                     NotificationRow(
                         notification = notification,
                         selecting = selecting,
@@ -85,29 +82,12 @@ fun NotificationList(
         }
 
         if (selecting) {
-            Row(horizontalArrangement = Arrangement.spacedBy(RowSpacing)) {
-                OutlinedButton(
-                    onClick = onCancelSelection,
-                    modifier = Modifier.weight(1f),
-                    border = BorderStroke(1.dp, palette.barOutline),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        contentColor = palette.iconAccent,
-                    ),
-                ) {
-                    Text(text = CancelSelectionLabel)
-                }
-                Button(
-                    onClick = onRemoveSelected,
-                    modifier = Modifier.weight(1f),
-                    enabled = selectedIds.isNotEmpty(),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = RemoveButtonColor,
-                        contentColor = RemoveButtonContent,
-                    ),
-                ) {
-                    Text(text = RemoveSelectedLabel)
-                }
-            }
+            SelectionActions(
+                canRemove = selectedIds.isNotEmpty(),
+                onRemoveSelected = onRemoveSelected,
+                onCancelSelection = onCancelSelection,
+                palette = palette,
+            )
         }
     }
 }
@@ -130,7 +110,7 @@ private fun ColumnScope.EmptyMessage(palette: DrivePalette) {
 
 @Composable
 private fun NotificationRow(
-    notification: AppNotification,
+    notification: PendingNotification,
     selecting: Boolean,
     selected: Boolean,
     onToggleSelection: () -> Unit,
@@ -161,13 +141,28 @@ private fun NotificationRow(
                     modifier = Modifier.size(SelectIconSize),
                 )
             }
-            Text(
-                text = notification.title,
-                color = palette.iconAccent,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.titleMedium,
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(DetailSpacing)) {
+                Text(
+                    text = notification.title,
+                    color = palette.iconAccent,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    text = notification.dueLabel(),
+                    color = palette.barLabel,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
         }
     }
+}
+
+private fun PendingNotification.dueLabel(): String = when {
+    dueKilometers != null -> "Due at ${formatKilometers(dueKilometers)}"
+    dueAt != null -> "Due on ${formatDay(dueAt.toLocalDate())}, ${dueAt.format(DueTimeFormat)}"
+    else -> ""
 }
