@@ -1,7 +1,10 @@
 package com.github.gszp1.carassistant.ui.scaffold.drive
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -29,12 +32,15 @@ import com.github.gszp1.carassistant.media.MediaControls
 import com.github.gszp1.carassistant.media.MediaStatus
 import com.github.gszp1.carassistant.ui.components.VolumeMenu
 import com.github.gszp1.carassistant.ui.components.VolumePanelHeight
+import com.github.gszp1.carassistant.ui.components.isPortrait
 import com.github.gszp1.carassistant.ui.components.volumeIcon
 import com.github.gszp1.carassistant.ui.theme.DrivePalette
 import com.github.gszp1.carassistant.ui.theme.LocalDrivePalette
 
 private const val TransportWeight = 1.2f
 private const val LabelSeparator = " • "
+
+private const val PortraitSafeContentHeight = 0.85f
 
 private val VolumeMenuGap = 8.dp
 
@@ -50,6 +56,8 @@ fun DriveBottomBar(
     media: MediaControls = MediaControls.Inactive,
 ) {
     val status = media.status
+    val portrait = isPortrait()
+    val curve = if (portrait) FlatBottomArcCurve else BottomArcCurve
     var volumeVisible by rememberSaveable { mutableStateOf(false) }
     val volumeOffset = with(LocalDensity.current) {
         IntOffset(0, -(VolumePanelHeight + VolumeMenuGap).roundToPx())
@@ -59,9 +67,49 @@ fun DriveBottomBar(
         modifier
             .fillMaxWidth()
             .fillMaxHeight()
-            .arcBarBackground(palette, ::bottomArcPath)
-            .arcOutline(palette.barCenter, accentWidth, ::bottomArcOutlinePath)
+            .arcBarBackground(palette) { size, scale -> bottomArcPath(size, scale, curve) }
+            .arcOutline(palette.barCenter, accentWidth) { size ->
+                bottomArcOutlinePath(size, curve)
+            }
     ) {
+        if (portrait) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .fillMaxHeight(PortraitSafeContentHeight)
+                    .align(Alignment.BottomCenter),
+                verticalArrangement = Arrangement.SpaceEvenly,
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    TransportButtons(status = status, media = media, buttonModifier = Modifier.weight(1f))
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box {
+                        VolumeButton(
+                            status = status,
+                            expanded = volumeVisible,
+                            onToggle = { volumeVisible = !volumeVisible },
+                            media = media,
+                            onDismiss = { volumeVisible = false },
+                            anchorOffset = volumeOffset,
+                            palette = palette,
+                        )
+                    }
+                    DriveBarLabelText(
+                        text = status.trackLabel(),
+                        modifier = Modifier.weight(1f),
+                        color = palette.barLabel,
+                    )
+                }
+            }
+            return@Box
+        }
         Row(
             modifier = Modifier.fillMaxSize(),
             verticalAlignment = Alignment.Bottom,
@@ -79,23 +127,10 @@ fun DriveBottomBar(
                     .fillMaxHeight(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                DriveBarButton(
-                    text = "Previous",
-                    onClick = media::previous,
-                    modifier = Modifier.weight(1f),
-                    icon = Icons.Default.SkipPrevious
-                )
-                DriveBarButton(
-                    text = if (status.isPlaying) "Pause" else "Play",
-                    onClick = media::playPause,
-                    modifier = Modifier.weight(1f),
-                    icon = if (status.isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow
-                )
-                DriveBarButton(
-                    text = "Next",
-                    onClick = media::next,
-                    modifier = Modifier.weight(1f),
-                    icon = Icons.Default.SkipNext
+                TransportButtons(
+                    status = status,
+                    media = media,
+                    buttonModifier = Modifier.weight(1f),
                 )
             }
             Box(
@@ -104,24 +139,71 @@ fun DriveBottomBar(
                     .fillMaxHeight(),
                 contentAlignment = Alignment.BottomCenter,
             ) {
-                DriveBarButton(
-                    text = if (status.isMuted) "Muted" else "Volume",
-                    onClick = { volumeVisible = !volumeVisible },
-                    icon = volumeIcon(status.isMuted, status.volumeLevel)
-                )
-                VolumeMenu(
-                    visible = volumeVisible,
-                    level = status.volumeLevel,
-                    muted = status.isMuted,
+                VolumeButton(
+                    status = status,
+                    expanded = volumeVisible,
+                    onToggle = { volumeVisible = !volumeVisible },
+                    media = media,
                     onDismiss = { volumeVisible = false },
-                    onLevelChange = media::setVolumeLevel,
-                    onToggleMute = media::toggleMute,
                     anchorOffset = volumeOffset,
                     palette = palette,
                 )
             }
         }
     }
+}
+
+@Composable
+private fun RowScope.TransportButtons(
+    status: MediaStatus,
+    media: MediaControls,
+    buttonModifier: Modifier,
+) {
+    DriveBarButton(
+        text = "Previous",
+        onClick = media::previous,
+        modifier = buttonModifier,
+        icon = Icons.Default.SkipPrevious,
+    )
+    DriveBarButton(
+        text = if (status.isPlaying) "Pause" else "Play",
+        onClick = media::playPause,
+        modifier = buttonModifier,
+        icon = if (status.isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+    )
+    DriveBarButton(
+        text = "Next",
+        onClick = media::next,
+        modifier = buttonModifier,
+        icon = Icons.Default.SkipNext,
+    )
+}
+
+@Composable
+private fun VolumeButton(
+    status: MediaStatus,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    media: MediaControls,
+    onDismiss: () -> Unit,
+    anchorOffset: IntOffset,
+    palette: DrivePalette,
+) {
+    DriveBarButton(
+        text = if (status.isMuted) "Muted" else "Volume",
+        onClick = onToggle,
+        icon = volumeIcon(status.isMuted, status.volumeLevel),
+    )
+    VolumeMenu(
+        visible = expanded,
+        level = status.volumeLevel,
+        muted = status.isMuted,
+        onDismiss = onDismiss,
+        onLevelChange = media::setVolumeLevel,
+        onToggleMute = media::toggleMute,
+        anchorOffset = anchorOffset,
+        palette = palette,
+    )
 }
 
 private fun MediaStatus.trackLabel(): String = when {

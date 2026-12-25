@@ -15,11 +15,19 @@ import com.github.gszp1.carassistant.launcher.GridApp
 import com.github.gszp1.carassistant.launcher.GridApps
 import com.github.gszp1.carassistant.media.MediaControls
 import com.github.gszp1.carassistant.ui.components.AppLauncherRow
+import com.github.gszp1.carassistant.ui.components.isPortrait
 import com.github.gszp1.carassistant.ui.theme.CarAssistantTheme
 import com.github.gszp1.carassistant.ui.theme.DriveMode
 import com.github.gszp1.carassistant.ui.theme.DrivePalette
 import com.github.gszp1.carassistant.ui.theme.LocalDrivePalette
 import com.github.gszp1.carassistant.ui.theme.Styles
+
+private const val TopBarWeight = 0.2f
+private const val ContentWeight = 0.65f
+private const val BottomBarWeight = 0.15f
+
+private const val PortraitContentWeight = 0.55f
+private const val PortraitBottomBarWeight = 0.25f
 
 private const val NightMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL
 private const val DayMode = Configuration.UI_MODE_NIGHT_NO or Configuration.UI_MODE_TYPE_NORMAL
@@ -36,6 +44,7 @@ fun DriveScaffold(
     media: MediaControls = MediaControls.Inactive,
     content: @Composable () -> Unit = {},
 ) {
+    val portrait = isPortrait()
     Scaffold(
         modifier = modifier.fillMaxSize(),
         contentWindowInsets = WindowInsets(0, 0, 0, 0)
@@ -47,7 +56,7 @@ fun DriveScaffold(
                 .padding(innerPadding),
         ) {
             DriveTopBar(
-                modifier = Modifier.weight(0.2f),
+                modifier = Modifier.weight(TopBarWeight),
                 palette = palette,
                 onSelectStyle = onSelectStyle,
                 onSelectMode = onSelectMode,
@@ -57,13 +66,15 @@ fun DriveScaffold(
             )
             Box(
                 modifier = Modifier
-                    .weight(0.65f)
+                    .weight(if (portrait) PortraitContentWeight else ContentWeight)
                     .fillMaxWidth()
             ) {
                 content()
             }
             DriveBottomBar(
-                modifier = Modifier.weight(0.15f),
+                modifier = Modifier.weight(
+                    if (portrait) PortraitBottomBarWeight else BottomBarWeight,
+                ),
                 palette = palette,
                 media = media,
             )

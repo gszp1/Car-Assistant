@@ -27,6 +27,7 @@ import com.github.gszp1.carassistant.launcher.GridApps
 import com.github.gszp1.carassistant.ui.components.AppGridMenu
 import com.github.gszp1.carassistant.ui.components.Clock
 import com.github.gszp1.carassistant.ui.components.StyleMenu
+import com.github.gszp1.carassistant.ui.components.isPortrait
 import com.github.gszp1.carassistant.ui.theme.DriveMode
 import com.github.gszp1.carassistant.ui.theme.DrivePalette
 import com.github.gszp1.carassistant.ui.theme.LocalDrivePalette
@@ -34,6 +35,14 @@ import com.github.gszp1.carassistant.ui.theme.Styles
 
 private val MenuGap = 4.dp
 private val MenuInset = 12.dp
+
+private const val ClockSizeSp = 48f
+private const val SideButtonWeight = 1f
+private const val ClockWeight = 1f
+
+private const val PortraitClockSizeSp = 34f
+private const val PortraitSideButtonWeight = 0.9f
+private const val PortraitClockWeight = 1.2f
 
 @Composable
 fun DriveTopBar(
@@ -46,6 +55,10 @@ fun DriveTopBar(
     grid: GridApps = GridApps.Empty,
     onLaunchApp: (GridApp) -> Unit = {},
 ) {
+    val portrait = isPortrait()
+    val curve = if (portrait) FlatTopArcCurve else TopArcCurve
+    val sideWeight = if (portrait) PortraitSideButtonWeight else SideButtonWeight
+    val clockWeight = if (portrait) PortraitClockWeight else ClockWeight
     var stylesVisible by rememberSaveable { mutableStateOf(false) }
     var appGridVisible by rememberSaveable { mutableStateOf(false) }
     var anchorHeight by remember { mutableIntStateOf(0) }
@@ -57,8 +70,8 @@ fun DriveTopBar(
         modifier
             .fillMaxWidth()
             .fillMaxHeight()
-            .arcBarBackground(palette, ::topArcPath)
-            .arcOutline(palette.barCenter, accentWidth, ::topArcOutlinePath)
+            .arcBarBackground(palette) { size, scale -> topArcPath(size, scale, curve) }
+            .arcOutline(palette.barCenter, accentWidth) { size -> topArcOutlinePath(size, curve) }
     ) {
         Row(
             modifier = Modifier.fillMaxSize(),
@@ -66,7 +79,7 @@ fun DriveTopBar(
         ) {
             Box(
                 modifier = Modifier
-                    .weight(1f)
+                    .weight(sideWeight)
                     .fillMaxHeight(BarSafeContentHeight)
                     .onSizeChanged { anchorHeight = it.height },
             ) {
@@ -85,7 +98,10 @@ fun DriveTopBar(
                     palette = palette,
                 )
             }
-            Clock(Modifier.weight(1f))
+            Clock(
+                modifier = Modifier.weight(clockWeight),
+                textSizeSp = if (portrait) PortraitClockSizeSp else ClockSizeSp,
+            )
             DriveBarButton(
                 text = "Applications",
                 onClick = {
@@ -93,7 +109,7 @@ fun DriveTopBar(
                     onOpenAppGrid()
                 },
                 modifier = Modifier
-                    .weight(1f)
+                    .weight(sideWeight)
                     .fillMaxHeight(BarSafeContentHeight),
                 icon = Icons.Default.GridView
             )

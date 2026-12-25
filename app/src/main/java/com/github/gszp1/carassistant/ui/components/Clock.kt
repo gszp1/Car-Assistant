@@ -18,13 +18,14 @@ import com.github.gszp1.carassistant.ui.theme.LocalDrivePalette
 fun Clock(
     modifier: Modifier = Modifier,
     color: Color = LocalDrivePalette.current.iconAccent,
+    textSizeSp: Float = 48f,
 ) {
     Column(
         modifier = modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        TimeText(modifier = Modifier.padding(5.dp), color = color)
+        TimeText(modifier = Modifier.padding(5.dp), color = color, textSizeSp = textSizeSp)
     }
 }
 

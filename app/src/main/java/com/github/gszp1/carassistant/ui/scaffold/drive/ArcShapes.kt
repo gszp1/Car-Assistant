@@ -11,41 +11,47 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import com.github.gszp1.carassistant.ui.theme.DrivePalette
 
-private const val TopArcEdgeFraction = 0.6f
-private const val TopArcControlFraction = 1.4f
-private const val BottomArcEdgeFraction = 0.4f
-private const val BottomArcControlFraction = -0.4f
 private const val ArcGradientSteps = 96
 
-internal fun topArcPath(size: Size, scale: Float = 1f) = Path().apply {
-    val edge = size.height * TopArcEdgeFraction * scale
-    moveTo(0f, 0f)
-    lineTo(size.width, 0f)
-    lineTo(size.width, edge)
-    quadraticTo(size.width / 2f, size.height * TopArcControlFraction * scale, 0f, edge)
-    close()
-}
+internal data class ArcCurve(val edgeFraction: Float, val controlFraction: Float)
 
-internal fun bottomArcPath(size: Size, scale: Float = 1f) = Path().apply {
-    val edge = size.height * (1f - (1f - BottomArcEdgeFraction) * scale)
-    val control = size.height * (1f - (1f - BottomArcControlFraction) * scale)
-    moveTo(0f, size.height)
-    lineTo(size.width, size.height)
-    lineTo(size.width, edge)
-    quadraticTo(size.width / 2f, control, 0f, edge)
-    close()
-}
+internal val TopArcCurve = ArcCurve(edgeFraction = 0.6f, controlFraction = 1.4f)
+internal val BottomArcCurve = ArcCurve(edgeFraction = 0.4f, controlFraction = -0.4f)
 
-internal fun topArcOutlinePath(size: Size) = Path().apply {
-    val edge = size.height * TopArcEdgeFraction
+internal val FlatTopArcCurve = ArcCurve(edgeFraction = 0.86f, controlFraction = 1.14f)
+internal val FlatBottomArcCurve = ArcCurve(edgeFraction = 0.14f, controlFraction = -0.14f)
+
+internal fun topArcPath(size: Size, scale: Float = 1f, curve: ArcCurve = TopArcCurve) =
+    Path().apply {
+        val edge = size.height * curve.edgeFraction * scale
+        moveTo(0f, 0f)
+        lineTo(size.width, 0f)
+        lineTo(size.width, edge)
+        quadraticTo(size.width / 2f, size.height * curve.controlFraction * scale, 0f, edge)
+        close()
+    }
+
+internal fun bottomArcPath(size: Size, scale: Float = 1f, curve: ArcCurve = BottomArcCurve) =
+    Path().apply {
+        val edge = size.height * (1f - (1f - curve.edgeFraction) * scale)
+        val control = size.height * (1f - (1f - curve.controlFraction) * scale)
+        moveTo(0f, size.height)
+        lineTo(size.width, size.height)
+        lineTo(size.width, edge)
+        quadraticTo(size.width / 2f, control, 0f, edge)
+        close()
+    }
+
+internal fun topArcOutlinePath(size: Size, curve: ArcCurve = TopArcCurve) = Path().apply {
+    val edge = size.height * curve.edgeFraction
     moveTo(size.width, edge)
-    quadraticTo(size.width / 2f, size.height * TopArcControlFraction, 0f, edge)
+    quadraticTo(size.width / 2f, size.height * curve.controlFraction, 0f, edge)
 }
 
-internal fun bottomArcOutlinePath(size: Size) = Path().apply {
-    val edge = size.height * BottomArcEdgeFraction
+internal fun bottomArcOutlinePath(size: Size, curve: ArcCurve = BottomArcCurve) = Path().apply {
+    val edge = size.height * curve.edgeFraction
     moveTo(size.width, edge)
-    quadraticTo(size.width / 2f, size.height * BottomArcControlFraction, 0f, edge)
+    quadraticTo(size.width / 2f, size.height * curve.controlFraction, 0f, edge)
 }
 
 internal fun Modifier.arcBarBackground(
