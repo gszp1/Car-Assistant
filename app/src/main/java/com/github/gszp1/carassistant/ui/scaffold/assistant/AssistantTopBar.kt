@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -24,8 +25,10 @@ import com.github.gszp1.carassistant.ui.theme.LocalDrivePalette
 
 private const val ClockWeight = 0.75f
 private const val MenuWeight = 0.25f
+private const val BackWeight = 0.2f
 
 private const val MenuDescription = "Menu"
+private const val BackDescription = "Back"
 
 private val MenuGap = 4.dp
 private val MenuInset = 12.dp
@@ -36,6 +39,7 @@ fun AssistantTopBar(
     modifier: Modifier = Modifier,
     palette: DrivePalette = LocalDrivePalette.current,
     menuItems: List<AssistantMenuItem> = emptyList(),
+    onBack: (() -> Unit)? = null,
 ) {
     var menuVisible by rememberSaveable(tab) { mutableStateOf(false) }
     var barHeight by remember { mutableIntStateOf(0) }
@@ -48,7 +52,17 @@ fun AssistantTopBar(
         accent = AssistantBarAccent.BOTTOM,
         modifier = modifier.onSizeChanged { barHeight = it.height },
     ) {
-        AssistantTopBarSlot(weight = ClockWeight) {
+        onBack?.let { back ->
+            AssistantTopBarSlot(weight = BackWeight) {
+                AssistantBarIconButton(
+                    icon = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = BackDescription,
+                    onClick = back,
+                    palette = palette,
+                )
+            }
+        }
+        AssistantTopBarSlot(weight = if (onBack == null) ClockWeight else ClockWeight - BackWeight) {
             ClockWithDate(color = palette.iconAccent)
         }
         AssistantTopBarSlot(weight = MenuWeight) {

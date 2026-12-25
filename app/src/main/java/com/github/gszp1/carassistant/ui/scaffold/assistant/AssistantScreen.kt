@@ -35,6 +35,7 @@ fun AssistantScreen(
     fuelLog: FuelLog = rememberFuelLog(),
     serviceLog: ServiceLog = rememberServiceLog(),
     odometerLog: OdometerLog = rememberOdometerLog(),
+    onBack: (() -> Unit)? = null,
 ) {
     var addingNotification by rememberSaveable { mutableStateOf(false) }
     var addingFuelEntry by rememberSaveable { mutableStateOf(false) }
@@ -64,6 +65,7 @@ fun AssistantScreen(
 
     AssistantScaffold(
         modifier = modifier,
+        onBack = onBack,
         menuItems = { tab ->
             assistantMenuItems(
                 tab = tab,

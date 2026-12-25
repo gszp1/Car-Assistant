@@ -36,6 +36,7 @@ fun AssistantScaffold(
     modifier: Modifier = Modifier,
     palette: DrivePalette = LocalDrivePalette.current,
     menuItems: (AssistantTab) -> List<AssistantMenuItem> = { emptyList() },
+    onBack: (() -> Unit)? = null,
     content: @Composable (AssistantTab) -> Unit = { tab -> AssistantTabLabel(tab) },
 ) {
     var selectedTab by rememberSaveable { mutableStateOf(AssistantTab.STATISTICS) }
@@ -54,6 +55,7 @@ fun AssistantScaffold(
                 modifier = Modifier.weight(TopBarWeight),
                 palette = palette,
                 menuItems = menuItems(selectedTab),
+                onBack = onBack,
             )
             Box(
                 modifier = Modifier

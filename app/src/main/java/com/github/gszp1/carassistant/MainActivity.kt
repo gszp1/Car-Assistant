@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalConfiguration
@@ -33,6 +34,7 @@ import com.github.gszp1.carassistant.permissions.PermissionsScreen
 import com.github.gszp1.carassistant.permissions.rememberPermissionsState
 import com.github.gszp1.carassistant.phone.openDialer
 import com.github.gszp1.carassistant.ui.components.AppLauncherRow
+import com.github.gszp1.carassistant.ui.components.AssistantApp
 import com.github.gszp1.carassistant.ui.components.MusicApp
 import com.github.gszp1.carassistant.ui.components.NavigationApp
 import com.github.gszp1.carassistant.ui.components.PhoneApp
@@ -105,7 +107,10 @@ class MainActivity : ComponentActivity() {
                 } else {
                     val weather = rememberWeatherState()
                     var showWeather by rememberSaveable { mutableStateOf(false) }
-                    if (showWeather) {
+                    var showAssistant by remember { mutableStateOf(false) }
+                    if (showAssistant) {
+                        AssistantScreen(onBack = { showAssistant = false })
+                    } else if (showWeather) {
                         WeatherScreen(
                             uiState = weather.uiState,
                             onBack = { showWeather = false },
@@ -126,6 +131,7 @@ class MainActivity : ComponentActivity() {
                                         MusicApp -> launchWithOverlay(::openSpotify)
                                         PhoneApp -> launchWithOverlay(::openDialer)
                                         WeatherApp -> showWeather = true
+                                        AssistantApp -> showAssistant = true
                                     }
                                 },
                             )

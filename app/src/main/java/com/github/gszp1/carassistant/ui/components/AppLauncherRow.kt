@@ -10,7 +10,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -39,14 +42,16 @@ const val PhoneApp = "Phone"
 const val NavigationApp = "Navigation"
 const val MusicApp = "Music"
 const val WeatherApp = "Weather"
+const val AssistantApp = "Assistant"
 
-val DriveApps = listOf(PhoneApp, NavigationApp, MusicApp, WeatherApp)
+val DriveApps = listOf(AssistantApp, PhoneApp, NavigationApp, MusicApp, WeatherApp)
 
 private fun appIcon(app: String): ImageVector? = when (app) {
     PhoneApp -> PhoneHandset
     NavigationApp -> NavigationArrow
     MusicApp -> MusicNote
     WeatherApp -> PartlyCloudyDay
+    AssistantApp -> Icons.Default.BarChart
     else -> null
 }
 
@@ -54,14 +59,19 @@ private fun appIcon(app: String): ImageVector? = when (app) {
 fun AppLauncherRow(
     modifier: Modifier = Modifier,
     apps: List<String> = DriveApps,
+    startAt: String = PhoneApp,
     onLaunch: (String) -> Unit = {},
 ) {
+    val state = rememberLazyListState(
+        initialFirstVisibleItemIndex = apps.indexOf(startAt).coerceAtLeast(0),
+    )
     BoxWithConstraints(modifier.fillMaxSize()) {
         val tileWidth = (maxWidth - AppTileSpacing * (VisibleTiles + 1)) / VisibleTiles
         val tileHeight = maxHeight * AppTileHeightFraction
         val iconSize = minOf(tileWidth * AppIconWidthFraction, tileHeight * AppIconHeightFraction)
         LazyRow(
             modifier = Modifier.fillMaxSize(),
+            state = state,
             horizontalArrangement = Arrangement.spacedBy(
                 space = AppTileSpacing,
                 alignment = Alignment.CenterHorizontally,
