@@ -1,6 +1,5 @@
 package com.github.gszp1.carassistant.weather
 
-import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -37,7 +36,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
@@ -54,6 +52,7 @@ import com.github.gszp1.carassistant.ui.components.RoundedTrapezoidShape
 import com.github.gszp1.carassistant.ui.components.TimeText
 import com.github.gszp1.carassistant.ui.components.WeatherIcon
 import com.github.gszp1.carassistant.ui.components.WeatherSymbol
+import com.github.gszp1.carassistant.ui.components.isPortrait
 import com.github.gszp1.carassistant.ui.scaffold.drive.driveContentBackground
 import com.github.gszp1.carassistant.ui.theme.CarAssistantTheme
 import com.github.gszp1.carassistant.ui.theme.DrivePalette
@@ -225,10 +224,6 @@ fun WeatherScreen(
         }
     }
 }
-
-@Composable
-private fun isPortrait(): Boolean =
-    LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT
 
 @Composable
 private fun WeatherBackButton(

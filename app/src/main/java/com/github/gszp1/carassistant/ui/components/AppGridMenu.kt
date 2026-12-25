@@ -62,6 +62,7 @@ private val TileBorder = 2.dp
 private val MinTileSize = 32.dp
 private const val AddIconFraction = 0.4f
 private const val VisibleRows = 2
+private const val PortraitColumns = 2
 
 internal const val AddAppDescription = "Add application"
 
@@ -193,8 +194,8 @@ private fun AppTileGrid(
     palette: DrivePalette = LocalDrivePalette.current,
 ) {
     BoxWithConstraints(modifier) {
-        val tileSize = tileSizeFor(maxHeight)
-        val columns = columnsFor(maxWidth, tileSize)
+        val columns = if (isPortrait()) PortraitColumns else columnsFor(maxWidth, tileSizeFor(maxHeight))
+        val tileSize = if (isPortrait()) tileSizeAcross(maxWidth, columns) else tileSizeFor(maxHeight)
         val rows = ((apps.size + 1) + columns - 1) / columns
         VerticalPager(
             state = rememberPagerState { rows },
@@ -224,6 +225,9 @@ private fun tileSizeFor(available: Dp): Dp =
 
 private fun columnsFor(available: Dp, tileSize: Dp): Int =
     ((available + TileSpacing) / (tileSize + TileSpacing)).toInt().coerceAtLeast(1)
+
+private fun tileSizeAcross(available: Dp, columns: Int): Dp =
+    ((available - TileSpacing * (columns - 1)) / columns).coerceAtLeast(MinTileSize)
 
 @Composable
 private fun TileRow(
