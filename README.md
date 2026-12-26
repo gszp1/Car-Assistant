@@ -60,3 +60,5 @@ Import obu zestawów: `python3 tools/import_meteocons.py`
 - Statystyki przebiegu oraz daty wymiany oleju i przeglądu
 - Zakładka wpisów z możliwością ich usuwania
 - Powiadomienia serwisowe: po kilometrach i po miesiącach
+- Usunięcie podziału na widok poziomy i pionowy ze statystykami
+- Dostosowanie widoków tworzonych pod układ poziomy, do wyświetlania w widoku pionowym
