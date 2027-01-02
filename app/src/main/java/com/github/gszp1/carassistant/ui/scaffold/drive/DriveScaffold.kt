@@ -11,6 +11,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import com.github.gszp1.carassistant.launcher.DefaultApps
 import com.github.gszp1.carassistant.launcher.GridApp
 import com.github.gszp1.carassistant.launcher.GridApps
 import com.github.gszp1.carassistant.media.MediaControls
@@ -43,6 +44,7 @@ fun DriveScaffold(
     onOpenAppGrid: () -> Unit = {},
     grid: GridApps = GridApps.Empty,
     onLaunchApp: (GridApp) -> Unit = {},
+    defaultApps: DefaultApps = DefaultApps.Initial,
     media: MediaControls = MediaControls.Inactive,
     content: @Composable () -> Unit = {},
 ) {
@@ -67,6 +69,7 @@ fun DriveScaffold(
                 onOpenAppGrid = onOpenAppGrid,
                 grid = grid,
                 onLaunchApp = onLaunchApp,
+                defaultApps = defaultApps,
             )
             Box(
                 modifier = Modifier

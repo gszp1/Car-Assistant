@@ -22,6 +22,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import com.github.gszp1.carassistant.launcher.DefaultApps
 import com.github.gszp1.carassistant.launcher.GridApp
 import com.github.gszp1.carassistant.launcher.GridApps
 import com.github.gszp1.carassistant.ui.components.AppGridMenu
@@ -56,6 +57,7 @@ fun DriveTopBar(
     onOpenAppGrid: () -> Unit = {},
     grid: GridApps = GridApps.Empty,
     onLaunchApp: (GridApp) -> Unit = {},
+    defaultApps: DefaultApps = DefaultApps.Initial,
 ) {
     val portrait = isPortrait()
     val curve = if (portrait) FlatTopArcCurve else TopArcCurve
@@ -124,6 +126,7 @@ fun DriveTopBar(
             palette = palette,
             grid = grid,
             onLaunchApp = onLaunchApp,
+            defaultApps = defaultApps,
         )
     }
 }
