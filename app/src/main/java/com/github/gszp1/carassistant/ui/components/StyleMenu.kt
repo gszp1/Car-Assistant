@@ -36,6 +36,8 @@ import com.github.gszp1.carassistant.ui.theme.DrivePalette
 import com.github.gszp1.carassistant.ui.theme.LocalDrivePalette
 import com.github.gszp1.carassistant.ui.theme.Styles
 
+private const val AutomaticModeLabel = "Auto"
+
 private val OptionCorner = 12.dp
 private val ColumnSpacing = 14.dp
 private val OptionSpacing = 8.dp
@@ -48,6 +50,8 @@ fun StyleMenu(
     onDismiss: () -> Unit,
     onSelectStyle: (Styles) -> Unit,
     onSelectMode: (DriveMode) -> Unit,
+    automaticModeEnabled: Boolean,
+    onToggleAutomaticMode: () -> Unit,
     anchorOffset: IntOffset = IntOffset.Zero,
     palette: DrivePalette = LocalDrivePalette.current,
     style: Styles = palette.style,
@@ -64,6 +68,8 @@ fun StyleMenu(
             mode = mode,
             onSelectStyle = onSelectStyle,
             onSelectMode = onSelectMode,
+            automaticModeEnabled = automaticModeEnabled,
+            onToggleAutomaticMode = onToggleAutomaticMode,
             palette = palette,
         )
     }
@@ -75,6 +81,8 @@ private fun StylePanel(
     mode: DriveMode,
     onSelectStyle: (Styles) -> Unit,
     onSelectMode: (DriveMode) -> Unit,
+    automaticModeEnabled: Boolean,
+    onToggleAutomaticMode: () -> Unit,
     modifier: Modifier = Modifier,
     palette: DrivePalette = LocalDrivePalette.current,
 ) {
@@ -91,7 +99,7 @@ private fun StylePanel(
             ) {
                 DriveMode.entries.forEach { option ->
                     ModeOption(
-                        mode = option,
+                        label = option.label,
                         selected = option == mode,
                         onClick = { onSelectMode(option) },
                         modifier = Modifier
@@ -100,6 +108,15 @@ private fun StylePanel(
                         palette = palette,
                     )
                 }
+                ModeOption(
+                    label = AutomaticModeLabel,
+                    selected = automaticModeEnabled,
+                    onClick = onToggleAutomaticMode,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                    palette = palette,
+                )
             }
             VerticalDivider(color = palette.barOutline)
             Column(
@@ -123,7 +140,7 @@ private fun StylePanel(
 
 @Composable
 private fun ModeOption(
-    mode: DriveMode,
+    label: String,
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -143,7 +160,7 @@ private fun ModeOption(
         ),
     ) {
         Text(
-            text = mode.label,
+            text = label,
             style = MaterialTheme.typography.labelLarge,
         )
     }
@@ -204,6 +221,8 @@ private fun StyleMenuPreview() {
             mode = palette.mode,
             onSelectStyle = {},
             onSelectMode = {},
+            automaticModeEnabled = true,
+            onToggleAutomaticMode = {},
             palette = palette,
         )
     }

@@ -1,7 +1,9 @@
 package com.github.gszp1.carassistant.ui.theme
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class StyleSelectionTest {
@@ -111,12 +113,79 @@ class StyleSelectionTest {
 
         assertEquals(DriveMode.NIGHT, selection(systemMode = DriveMode.NIGHT).mode)
     }
+
+    @Test
+    fun `follows the surroundings by default`() {
+        val selection = selection(systemMode = DriveMode.DAY)
+
+        selection.syncSurroundings(surroundingsDark = true)
+        assertEquals(DriveMode.NIGHT, selection.mode)
+
+        selection.syncSurroundings(surroundingsDark = false)
+        assertEquals(DriveMode.DAY, selection.mode)
+        assertNull(store.mode)
+    }
+
+    @Test
+    fun `keeps the system night mode in bright surroundings`() {
+        val selection = selection(systemMode = DriveMode.NIGHT)
+
+        selection.syncSurroundings(surroundingsDark = false)
+
+        assertEquals(DriveMode.NIGHT, selection.mode)
+    }
+
+    @Test
+    fun `a mode picked by hand outranks the surroundings`() {
+        val selection = selection()
+        selection.syncSurroundings(surroundingsDark = true)
+
+        selection.selectMode(DriveMode.DAY)
+        assertEquals(DriveMode.DAY, selection.mode)
+
+        selection.selectMode(DriveMode.NIGHT)
+        selection.syncSurroundings(surroundingsDark = false)
+        assertEquals(DriveMode.NIGHT, selection.mode)
+        assertFalse(selection.automaticModeEnabled)
+    }
+
+    @Test
+    fun `ignores the surroundings once the automatic mode is off`() {
+        selection().toggleAutomaticMode()
+
+        val restartedSelection = selection(systemMode = DriveMode.DAY)
+        restartedSelection.syncSurroundings(surroundingsDark = true)
+
+        assertFalse(restartedSelection.automaticModeEnabled)
+        assertEquals(DriveMode.DAY, restartedSelection.mode)
+    }
+
+    @Test
+    fun `turning the automatic mode on clears the picked mode`() {
+        val selection = selection(systemMode = DriveMode.DAY)
+        selection.selectMode(DriveMode.DAY)
+        selection.syncSurroundings(surroundingsDark = true)
+
+        selection.toggleAutomaticMode()
+
+        assertTrue(selection.automaticModeEnabled)
+        assertEquals(DriveMode.NIGHT, selection.mode)
+        assertNull(store.mode)
+    }
+
+    @Test
+    fun `leaves the automatic mode off when a mode was picked before it existed`() {
+        store.mode = DriveMode.DAY
+
+        assertFalse(selection().automaticModeEnabled)
+    }
 }
 
 private class FakeStyleStore : StyleStore {
 
     var storedStyle: String? = null
     var storedMode: String? = null
+    var automaticModeEnabled: Boolean? = null
 
     var style: Styles?
         get() = Styles.entries.firstOrNull { it.name == storedStyle }
@@ -140,5 +209,15 @@ private class FakeStyleStore : StyleStore {
 
     override fun writeMode(mode: DriveMode) {
         this.mode = mode
+    }
+
+    override fun clearMode() {
+        mode = null
+    }
+
+    override fun readAutomaticModeEnabled(): Boolean? = automaticModeEnabled
+
+    override fun writeAutomaticModeEnabled(enabled: Boolean) {
+        automaticModeEnabled = enabled
     }
 }
