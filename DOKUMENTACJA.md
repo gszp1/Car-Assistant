@@ -59,6 +59,8 @@ Przypomnienia oparte na dacie są przywracane po ponownym uruchomieniu telefonu.
 
 Dostępne są cztery style kolorystyczne (Aquamarine, Amber shift, Emerald core, Ruby dynamic), każdy w trybie dziennym i nocnym. Wybór jest zapamiętywany. Dopóki użytkownik nie wybierze trybu ręcznie, aplikacja stosuje ustawienie systemowe.
 
+Przy włączonej opcji **Auto** w menu stylu aplikacja przełącza się z trybu dziennego na nocny, gdy czujnik światła wykryje ciemność, i wraca do dziennego, gdy znów jest jasno. Krótkotrwałe zmiany oświetlenia są ignorowane. Opcja jest domyślnie włączona. Ręczny wybór trybu ją wyłącza, a ciemny motyw systemowy zawsze oznacza tryb nocny, chyba że użytkownik ręcznie wybierze dzienny. Pasek nakładkowy zachowuje tryb z chwili jego wyświetlenia.
+
 ### 2.7. Uprawnienia
 
 Przy uruchomieniu aplikacja pokazuje brakujące uprawnienia. Ekran ten można pominąć, ale powiązane funkcje nie będą wtedy działać.
@@ -83,6 +85,7 @@ Przy uruchomieniu aplikacja pokazuje brakujące uprawnienia. Ekran ten można po
 | Asynchroniczność | Kotlin Coroutines, Flow |
 | Dane pogodowe | Open-Meteo API przez `HttpURLConnection` |
 | Lokalizacja | `LocationManager`, `Geocoder` |
+| Czujnik światła | `SensorManager` |
 | Multimedia | `MediaSessionManager`, `AudioManager`, `NotificationListenerService` |
 | Przypomnienia | `AlarmManager`, `BroadcastReceiver`, `NotificationManagerCompat` |
 | Nakładka | `Service`, `WindowManager` |
@@ -101,6 +104,7 @@ Kod znajduje się w pakiecie `com.github.gszp1.carassistant`:
 | `notifications` | tworzenie, planowanie i wyświetlanie przypomnień |
 | `overlay` | pasek nakładkowy |
 | `permissions` | ekran i obsługa uprawnień |
+| `sensors` | wykrywanie ciemności czujnikiem światła |
 | `statistics` | modele i obliczenia statystyk |
 | `weather` | pobieranie i prezentacja pogody |
 | `ui` | ekrany, komponenty i motywy |
@@ -112,8 +116,7 @@ Statystyki, wpisy, przypomnienia i siatka aplikacji są przechowywane w lokalnej
 **Zaplanowane w README, jeszcze niezrealizowane (w całości lub częściowo):**
 
 - zapamiętywanie miejsca parkowania (GPS) i nawigowanie do niego,
-- ostrzeżenia pogodowe jako powiadomienia systemowe – obecnie widoczne są tylko na ekranie pogody,
-- automatyczna zmiana trybu dziennego i nocnego według pory dnia lub czujnika światła – obecnie aplikacja może jedynie podążać za ustawieniem systemu.
+- ostrzeżenia pogodowe jako powiadomienia systemowe – obecnie widoczne są tylko na ekranie pogody.
 
 **Dalsze propozycje:**
 

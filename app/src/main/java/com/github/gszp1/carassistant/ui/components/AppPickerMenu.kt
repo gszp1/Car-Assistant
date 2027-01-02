@@ -1,5 +1,6 @@
 package com.github.gszp1.carassistant.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -42,6 +43,8 @@ private val RowPadding = 12.dp
 
 private val RowCorner = 12.dp
 
+private val SelectedRowBorder = 2.dp
+
 private val RowIconSize = 40.dp
 
 private val RowIconSpacing = 16.dp
@@ -56,7 +59,9 @@ fun AppPickerMenu(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     palette: DrivePalette = LocalDrivePalette.current,
+    title: String = AppPickerTitle,
     apps: List<GridApp> = emptyList(),
+    selectedApp: GridApp? = null,
     onPickApp: (GridApp) -> Unit = {},
 ) {
     DrivePopup(
@@ -90,7 +95,7 @@ fun AppPickerMenu(
                     verticalArrangement = Arrangement.spacedBy(RowSpacing),
                 ) {
                     Text(
-                        text = AppPickerTitle,
+                        text = title,
                         color = palette.barLabel,
                         textAlign = TextAlign.Center,
                         fontWeight = FontWeight.SemiBold,
@@ -111,6 +116,7 @@ fun AppPickerMenu(
                             items(apps, key = GridApp::packageName) { app ->
                                 AppPickerRow(
                                     app = app,
+                                    selected = app.packageName == selectedApp?.packageName,
                                     onClick = { onPickApp(app) },
                                     palette = palette,
                                 )
@@ -126,6 +132,7 @@ fun AppPickerMenu(
 @Composable
 private fun AppPickerRow(
     app: GridApp,
+    selected: Boolean,
     onClick: () -> Unit,
     palette: DrivePalette = LocalDrivePalette.current,
 ) {
@@ -135,6 +142,7 @@ private fun AppPickerRow(
         shape = RoundedCornerShape(RowCorner),
         color = Color.Transparent,
         contentColor = palette.iconAccent,
+        border = if (selected) BorderStroke(SelectedRowBorder, palette.barCenter) else null,
     ) {
         Row(
             modifier = Modifier.padding(RowPadding),

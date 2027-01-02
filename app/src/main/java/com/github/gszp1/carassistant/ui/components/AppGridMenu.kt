@@ -43,6 +43,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.github.gszp1.carassistant.launcher.DefaultAppRole
+import com.github.gszp1.carassistant.launcher.DefaultApps
 import com.github.gszp1.carassistant.launcher.GridApp
 import com.github.gszp1.carassistant.launcher.GridApps
 import com.github.gszp1.carassistant.launcher.rememberAppIcon
@@ -78,9 +80,11 @@ fun AppGridMenu(
     palette: DrivePalette = LocalDrivePalette.current,
     grid: GridApps = GridApps.Empty,
     onLaunchApp: (GridApp) -> Unit = {},
-    footer: @Composable () -> Unit = {},
+    defaultApps: DefaultApps = DefaultApps.Initial,
 ) {
     var pickerVisible by rememberSaveable { mutableStateOf(false) }
+    var defaultAppPickerVisible by rememberSaveable { mutableStateOf(false) }
+    var chosenRole by rememberSaveable { mutableStateOf(DefaultAppRole.NAVIGATION) }
 
     DrivePopup(
         visible = visible,
@@ -109,7 +113,17 @@ fun AppGridMenu(
                 },
                 onLaunchApp = onLaunchApp,
                 onRemoveApp = grid::remove,
-                footer = footer,
+                footer = {
+                    DefaultAppButtons(
+                        defaultApps = defaultApps,
+                        onChooseApp = { role ->
+                            defaultApps.refreshAvailable()
+                            chosenRole = role
+                            defaultAppPickerVisible = true
+                        },
+                        palette = palette,
+                    )
+                },
             )
         }
     }
@@ -122,6 +136,19 @@ fun AppGridMenu(
         onPickApp = { app ->
             grid.add(app)
             pickerVisible = false
+        },
+    )
+
+    AppPickerMenu(
+        visible = visible && defaultAppPickerVisible,
+        onDismiss = { defaultAppPickerVisible = false },
+        palette = palette,
+        title = "Default ${chosenRole.label.lowercase()} application",
+        apps = defaultApps.available(chosenRole),
+        selectedApp = defaultApps.selected(chosenRole),
+        onPickApp = { app ->
+            defaultApps.select(chosenRole, app)
+            defaultAppPickerVisible = false
         },
     )
 }

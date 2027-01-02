@@ -20,11 +20,13 @@ import androidx.compose.runtime.setValue
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import com.github.gszp1.carassistant.launcher.DefaultAppRole
 import com.github.gszp1.carassistant.launcher.openGridApp
+import com.github.gszp1.carassistant.launcher.rememberDefaultApps
 import com.github.gszp1.carassistant.launcher.rememberGridApps
 import com.github.gszp1.carassistant.media.rememberMediaControls
-import com.github.gszp1.carassistant.music.openSpotify
-import com.github.gszp1.carassistant.navigation.openGoogleMaps
+import com.github.gszp1.carassistant.music.openMusic
+import com.github.gszp1.carassistant.navigation.openNavigation
 import com.github.gszp1.carassistant.overlay.MapsOverlayService
 import com.github.gszp1.carassistant.permissions.PermissionRequest
 import com.github.gszp1.carassistant.permissions.PermissionsScreen
@@ -108,6 +110,7 @@ class MainActivity : ComponentActivity() {
                             onRefresh = weather::refresh,
                         )
                     } else {
+                        val defaultApps = rememberDefaultApps()
                         DriveScaffold(
                             onSelectStyle = styleSelection::selectStyle,
                             onSelectMode = styleSelection::selectMode,
@@ -115,13 +118,18 @@ class MainActivity : ComponentActivity() {
                             onToggleAutomaticMode = styleSelection::toggleAutomaticMode,
                             grid = rememberGridApps(),
                             onLaunchApp = { app -> launchWithOverlay { openGridApp(app) } },
+                            defaultApps = defaultApps,
                             media = rememberMediaControls(),
                         ) {
                             AppLauncherRow(
                                 onLaunch = { app ->
                                     when (app) {
-                                        NavigationApp -> launchWithOverlay(::openGoogleMaps)
-                                        MusicApp -> launchWithOverlay(::openSpotify)
+                                        NavigationApp -> launchWithOverlay {
+                                            openNavigation(defaultApps.selected(DefaultAppRole.NAVIGATION))
+                                        }
+                                        MusicApp -> launchWithOverlay {
+                                            openMusic(defaultApps.selected(DefaultAppRole.MUSIC))
+                                        }
                                         PhoneApp -> launchWithOverlay(::openDialer)
                                         WeatherApp -> showWeather = true
                                         AssistantApp -> showAssistant = true
