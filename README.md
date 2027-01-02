@@ -62,3 +62,7 @@ Import obu zestawów: `python3 tools/import_meteocons.py`
 - Powiadomienia serwisowe: po kilometrach i po miesiącach
 - Usunięcie podziału na widok poziomy i pionowy ze statystykami
 - Dostosowanie widoków tworzonych pod układ poziomy, do wyświetlania w widoku pionowym
+### 26.12.2026-03.01.2026
+- Automatyczna zmiana motywu na ciemny gdy jest ciemno
+- Możliwość wyboru aplikacji która sie odpala po wciśnięciu przycisku
+- Rozpoczęcie prac nad dokumentacja
