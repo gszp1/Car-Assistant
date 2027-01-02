@@ -111,6 +111,8 @@ class MainActivity : ComponentActivity() {
                         DriveScaffold(
                             onSelectStyle = styleSelection::selectStyle,
                             onSelectMode = styleSelection::selectMode,
+                            automaticModeEnabled = styleSelection.automaticModeEnabled,
+                            onToggleAutomaticMode = styleSelection::toggleAutomaticMode,
                             grid = rememberGridApps(),
                             onLaunchApp = { app -> launchWithOverlay { openGridApp(app) } },
                             media = rememberMediaControls(),
