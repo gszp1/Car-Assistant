@@ -51,6 +51,8 @@ fun DriveTopBar(
     accentWidth: Dp = 3.dp,
     onSelectStyle: (Styles) -> Unit = {},
     onSelectMode: (DriveMode) -> Unit = {},
+    automaticModeEnabled: Boolean = false,
+    onToggleAutomaticMode: () -> Unit = {},
     onOpenAppGrid: () -> Unit = {},
     grid: GridApps = GridApps.Empty,
     onLaunchApp: (GridApp) -> Unit = {},
@@ -94,6 +96,8 @@ fun DriveTopBar(
                     onDismiss = { stylesVisible = false },
                     onSelectStyle = onSelectStyle,
                     onSelectMode = onSelectMode,
+                    automaticModeEnabled = automaticModeEnabled,
+                    onToggleAutomaticMode = onToggleAutomaticMode,
                     anchorOffset = menuOffset.copy(y = anchorHeight + menuOffset.y),
                     palette = palette,
                 )
